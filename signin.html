@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070d19"><title>Sign in | Midad Power Slides</title><style>
+:root{--bg:#070d19;--panel:#0d192b;--panel2:#12233b;--line:#223650;--text:#eef5ff;--muted:#91a8c5;--blue:#168bff;--cyan:#24c8e8;--green:#36d399}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Segoe UI,Tahoma,Arial,sans-serif}button,input{font:inherit}button{cursor:pointer;border:0}a{color:#5dc8ff;text-decoration:none}.muted{color:var(--muted)}.primary{background:linear-gradient(120deg,#0878ef,#16bce0);color:white;padding:12px 18px;border-radius:11px;font-weight:700}.secondary{background:#182a42;color:#dceaff;border:1px solid #2a405d;padding:11px 15px;border-radius:10px}.danger{background:#4a1e2b;color:#ffb6c2;padding:10px 14px;border-radius:9px}.field{width:100%;padding:14px;background:#0b1728;border:1px solid #29415e;border-radius:11px;color:white;outline:none}.field:focus{border-color:#20b9ef}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px}.brand img{width:42px;height:42px;object-fit:cover;border-radius:12px}.topbar{height:70px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0a1424;position:sticky;top:0;z-index:5}.pill{padding:7px 11px;border-radius:20px;background:#122943;color:#8bdcff;font-size:12px}
+
+.auth-bg{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 15% 15%,#123e70 0,transparent 32%),radial-gradient(circle at 85% 80%,#073d51 0,transparent 30%),#070d19}.auth{width:min(440px,100%);padding:34px;background:#0e1a2d;border:1px solid #263d59;border-radius:25px;box-shadow:0 25px 80px #0008}.auth .brand{justify-content:center;margin-bottom:26px}.auth h1{text-align:center;margin:0 0 8px}.auth p{text-align:center;color:var(--muted);margin:0 0 27px}.group{margin:15px 0}.group label{display:block;color:#a9bdd6;font-size:13px;margin-bottom:8px}.auth button{width:100%;margin-top:12px}.msg{min-height:22px;margin-top:14px;text-align:center;font-size:13px;color:#ff8793}
+</style></head><body><main class="auth-bg"><section class="auth"><div class="brand"><img src="Midad-EBPS.png" onerror="this.style.display='none'"><span>Midad Power Slides</span></div><h1>مرحباً بعودتك</h1><p>سجّل الدخول للوصول إلى عروضك التقديمية</p>
+<div class="group"><label>البريد الإلكتروني</label><input class="field" id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
+<div class="group"><label>كلمة المرور</label><input class="field" id="password" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+<button class="primary" id="login">تسجيل الدخول</button><div class="msg" id="msg"></div><p style="margin:22px 0 0">ليس لديك حساب؟ <a href="signup.html">إنشاء حساب جديد</a></p></section></main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import {getFirestore,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
+  authDomain: "alislamiah-ai-34202.firebaseapp.com",
+  projectId: "alislamiah-ai-34202",
+  storageBucket: "alislamiah-ai-34202.firebasestorage.app",
+  messagingSenderId: "683051452829",
+  appId: "1:683051452829:web:e96e40422c7f31e563c774",
+  measurementId: "G-LFQLND010S"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const msg=document.getElementById('msg'),btn=document.getElementById('login');
+onAuthStateChanged(auth,u=>{if(u)location.replace('index.html')});
+btn.onclick=async()=>{msg.textContent='';btn.disabled=true;try{const email=document.getElementById('email').value.trim().toLowerCase(),password=document.getElementById('password').value;if(!email||!password)throw Error('أدخل البريد الإلكتروني وكلمة المرور');await setPersistence(auth,browserLocalPersistence);const c=await signInWithEmailAndPassword(auth,email,password),u=c.user;await setDoc(doc(db,'users',u.uid),{uid:u.uid,name:u.displayName||email.split('@')[0],email:u.email,photoURL:u.photoURL||'',provider:'password',lastSeenAt:serverTimestamp()},{merge:true});location.href='index.html'}catch(e){msg.textContent=e.code==='auth/invalid-credential'?'البريد الإلكتروني أو كلمة المرور غير صحيحة':e.message}finally{btn.disabled=false}};
+</script></body></html>
